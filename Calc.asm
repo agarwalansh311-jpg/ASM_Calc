@@ -11,6 +11,7 @@ section .bss
   opinput resb 10
   n1input resb 10
   n2input resb 10
+  result resb 30
 section .text
   global _start
 _print:
@@ -27,7 +28,6 @@ _read:
   mov r15, 0
   ret
 _start:
-  mov r8, 1
   mov rsi, opprompt ;output to be written
   mov rdx, opbuf ;length of output
   call _print
@@ -63,8 +63,17 @@ _start:
   je _multiply
   cmp byte [opinput], '/'
   je _divide
+  mov r8, 1
+  jne _exit
+_done_calc:
+  call _number_to_string
+  mov rsi, result
+  mov rdx, r11
+  call _print
 
   jmp _exit
+
+
 _input1_to_number:
   mov r8, 1
   cmp byte [n1input], '-'
@@ -111,24 +120,69 @@ _input2_to_number:
   add r11, 1
   mov r8, -1
   jmp .check2
+
+_number_to_string:
+  mov r13, r14
+  mov r11, 0
+  mov rcx, 0
+  cmp r13, 0
+  jl .negate
+  jmp .push_digits
+.negate:
+  mov byte [result], '-'
+  add r11, 1
+  imul r13, -1
+.push_digits:
+  mov rax, r13
+  cqo
+  mov rbx, 10
+  idiv rbx
+  cmp rax, 0
+  je .pop_digits
+  push rdx
+  mov r13, rax
+  add rcx, 1
+  jmp .push_digits
+.pop_digits:
+  add rdx, '0'
+  mov byte [result+r11], dl
+  cmp rcx, 0
+  je .done
+  add r11, 1
+  sub rcx, 1
+  pop rdx
+  jmp .pop_digits
+.done:
+  add r11, 1
+  mov byte [result+r11], 10
+  add r11, 1
+  ret
 _add:
+  mov r8, 0
   add r14, r15
-  jmp _exit
+  jmp _done_calc
 _minus:
+  mov r8, 0
   sub r14, r15
-  jmp _exit
+  jmp _done_calc
 _multiply:
+  mov r8, 0
   imul r14, r15
-  jmp _exit
+  jmp _done_calc
 _divide:
+  mov r8, 0
   cmp r15, 0
-  je _exit
+  je _error
   mov rax, r14
   cqo
   idiv r15
   mov r14, rax
-  jmp _exit
+  jmp _done_calc
+
+
+_error:
+  mov r8, -1
 _exit:
   mov rax, 60 ;syscall code 60 is exit
-  mov rdi, r14 ;return value as answer
+  mov rdi, r8 ;return error code
   syscall
