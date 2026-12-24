@@ -27,6 +27,7 @@ _read:
   mov r15, 0
   ret
 _start:
+  mov r8, 1
   mov rsi, opprompt ;output to be written
   mov rdx, opbuf ;length of output
   call _print
@@ -43,6 +44,7 @@ _start:
   mov rdx, 10
   call _read
   call _input1_to_number
+  mov r14, r15
 
   mov rsi, n2prompt
   mov rdx, n2buf
@@ -62,43 +64,71 @@ _start:
   cmp byte [opinput], '/'
   je _divide
 
-  mov r8, -1
   jmp _exit
 _input1_to_number:
+  mov r8, 1
+  cmp byte [n1input], '-'
+  je .negate
+  jmp .check1
+.check1:
   cmp byte [n1input+r11], 13
-  je .done1
+  je .done
   cmp byte [n1input+r11], 10
-  je .done1
+  je .done
   imul r15, 10
   movzx rcx, byte [n1input+r11]
   sub rcx, '0'
   add r15, rcx
   add r11, 1
-  jmp _input1_to_number
-.done1:
+  jmp .check1
+.done:
+  imul r15, r8
   ret
+.negate:
+  add r11, 1
+  mov r8, -1
+  jmp .check1
 _input2_to_number:
+  mov r8, 1
+  cmp byte [n2input], '-'
+  je .negate
+  jmp .check2
+.check2:
   cmp byte [n2input+r11], 13
-  je .done2
+  je .done
   cmp byte [n2input+r11], 10
-  je .done2
+  je .done
   imul r15, 10
   movzx rcx, byte [n2input+r11]
   sub rcx, '0'
   add r15, rcx
   add r11, 1
-  jmp _input2_to_number
-.done2:
+  jmp .check2
+.done:
+  imul r15, r8
   ret
+.negate:
+  add r11, 1
+  mov r8, -1
+  jmp .check2
 _add:
+  add r14, r15
   jmp _exit
 _minus:
+  sub r14, r15
   jmp _exit
 _multiply:
+  imul r14, r15
   jmp _exit
 _divide:
+  cmp r15, 0
+  je _exit
+  mov rax, r14
+  cqo
+  idiv r15
+  mov r14, rax
   jmp _exit
 _exit:
   mov rax, 60 ;syscall code 60 is exit
-  mov rdi, r15 ;return value 0
+  mov rdi, r14 ;return value as answer
   syscall
