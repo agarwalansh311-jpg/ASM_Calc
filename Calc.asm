@@ -121,6 +121,7 @@ _input2_to_number:
   mov r8, -1
   jmp .check2
 
+
 _number_to_string:
   mov r13, r14
   mov r11, 0
