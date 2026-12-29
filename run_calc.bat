@@ -1,6 +1,5 @@
 @echo off
 wsl chmod +x ./calc
 wsl ./calc
-echo exit code: 
-echo %ERRORLEVEL%
+echo exit code: %ERRORLEVEL%
 pause
