@@ -10,4 +10,6 @@ The exit codes are 0 for a success, 1 for an invalid operator error, and 255 for
 # functions
 The functions are _error for an error, _exit to end the code, _add, _minus, _multiply, and _divide for the 4 operators it currently accepts, _start for, well, the start of the code, _input1_to_number and _input2_to_number for converting the ascii input from stdin to an integer for math, and lastly _number_to_string to turn the integer back into ascii for stdout.
 # keep in mind while using
-The code does not currently accept decimal values and may crash the program or lead to undefined behavior. Also a number cannot be over 9 digits (8 for a negative number) and for the calculate again loop any answer that does not start with 'y' or 'Y' is considered to be no
+The code does not currently accept decimal values and may crash the program or lead to undefined behavior. Also a number cannot be over 9 digits (8 for a negative number) and for the calculate again loop any answer that does not start with 'y' or 'Y' is considered to be no.
+# AI usage
+Slight usage in help installing and using WSL.
